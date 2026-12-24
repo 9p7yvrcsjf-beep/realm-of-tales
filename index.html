@@ -199,6 +199,42 @@ select option{background:#150a30}
 .sc::-webkit-scrollbar{width:4px}.sc::-webkit-scrollbar-thumb{background:rgba(242,203,107,.5);border-radius:4px}
 .fade{position:absolute;left:0;right:6px;bottom:0;height:26px;pointer-events:none;background:linear-gradient(transparent,#1d0f38)}
 .fw.drag{z-index:5;opacity:.95;filter:drop-shadow(0 0 14px var(--rose))}
+
+.fw.sn .front{min-height:216px}
+.srow{display:grid;grid-template-columns:1fr 44px;gap:6px 8px;margin-bottom:10px}
+.srow::before{counter-increment:s;content:"Scene " counter(s);grid-column:1/-1;color:var(--mute);font:700 11px var(--head);letter-spacing:1px;text-transform:uppercase}
+#scs{counter-reset:s}
+.srow textarea{min-height:92px}
+.srow button{border-radius:12px;border:1px solid var(--line);background:rgba(45,24,83,.9);color:#ff9a9a;font-size:20px;align-self:start;height:44px}
+.car{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
+.car::-webkit-scrollbar{display:none}
+.sl{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;-webkit-user-select:text;user-select:text;padding:2px 10px 22px 2px;font-size:19px;line-height:1.32;color:#eadcff;white-space:pre-wrap;overflow-wrap:anywhere}
+.cn{display:flex;align-items:center;gap:8px;height:32px;flex:none}
+.bi.sm{width:30px;height:30px;transition:transform .3s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+.bi.sm svg{width:16px;height:16px}
+.bi.nx svg{transform:scaleX(-1)}
+.bi.dim{opacity:.35}
+.dots{flex:1;display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(242,203,107,.3);transition:all .3s cubic-bezier(.3,1.6,.5,1)}
+.dots i.on{background:var(--gold);box-shadow:0 0 8px var(--gold);transform:scale(1.35)}
+.ct{font:700 12px var(--head);color:var(--mute);letter-spacing:1px;min-width:42px;text-align:center}
+
+.fw .front{align-items:stretch;padding:14px 14px 14px 8px}
+.fw.bk .front{min-height:186px}
+.fw .lc{justify-content:space-between;padding:0}
+.fw .pw{display:flex;align-items:center}
+.fw.bk .pic{width:104px;height:158px}
+.fw.sn .pic.round{width:104px;height:188px;border-radius:52px 52px 14px 14px;background-position:center 22%}
+.fw .info.bk{padding-right:0;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0}
+.fw .ih{padding-right:20px;display:flex;flex-direction:column;gap:3px}
+.fw .ib{display:flex;flex-direction:column;gap:3px}
+.fw .ib>:last-child:not(.chipx){padding-right:48px}
+.fw .t{font-size:19px;line-height:1.18}
+.rule{display:block;height:1px;flex:none;background:linear-gradient(90deg,var(--gold2),transparent);opacity:.7}
+.chipx{max-width:calc(100% - 50px);white-space:nowrap;display:inline-flex;align-items:center;gap:6px;align-self:flex-start;border:1px solid var(--line);background:rgba(138,75,255,.22);color:var(--text);border-radius:14px;padding:3px 11px 3px 9px;font-size:16px}
+.chipx svg{width:12px;height:12px;color:var(--gold)}
+.chipx b{color:var(--gold)}
+.fw .fb{top:auto;bottom:14px;margin-top:0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head><body>
@@ -614,13 +650,13 @@ try{startHeroGL()}catch(e){console.warn(e)}
 /* ---------- data ---------- */
 const SECS={
  books:{t:'Finished Books',tab:'Books',one:'Book',add:'Add book',hint:'Drag the handle to rank them. #1 is the story you love most.',img:'Cover picture',noun:'tales'},
- fmc:{t:'Favorite Heroines',tab:'Heroines',one:'Heroine',add:'Add heroine',hint:'The women who stole your heart. Drag to rank.',img:'Character picture',round:1,why:'Why I love her'},
- mmc:{t:'Favorite Heroes',tab:'Heroes',one:'Hero',add:'Add hero',hint:'The men who stole your heart. Drag to rank.',img:'Character picture',round:1,why:'Why I love him'},
- rel:{t:'Favorite Relationships',tab:'Couples',one:'Relationship',add:'Add relationship',hint:'Love stories that got you. Two characters or more. Drag to rank.',img:'Picture',round:1,why:'Why I love them'}
+ fmc:{t:'Favorite Heroines',tab:'Heroines',one:'Heroine',add:'Add heroine',hint:'The women who stole your heart. Flip a card for favorite scenes. Drag to rank.',img:'Character picture',round:1,scn:1},
+ mmc:{t:'Favorite Heroes',tab:'Heroes',one:'Hero',add:'Add hero',hint:'The men who stole your heart. Flip a card for favorite scenes. Drag to rank.',img:'Character picture',round:1,scn:1},
+ rel:{t:'Favorite Relationships',tab:'Couples',one:'Relationship',add:'Add relationship',hint:'Love stories that got you, with two characters or more. Flip a card for favorite scenes.',img:'Picture',round:1,scn:1}
 };
 const FIELDS={
  books:['title','author','series','count','song','summary'],
- fmc:['name','book','note'],mmc:['name','book','note'],rel:['members','book','note']
+ fmc:['name','book','scenes'],mmc:['name','book','scenes'],rel:['members','book','scenes']
 };
 let animNext=true;let S={books:[],fmc:[],mmc:[],rel:[]},cur='books',sortBy='rank',editId=null,tmpImg=null,ready=false,pending=null;
 try{sortBy=localStorage.getItem('realm-sort')||'rank'}catch(e){}
@@ -634,6 +670,7 @@ function norm(d){
    const o={id:String(v.id||uid())};
    for(const f of FIELDS[k]){
     if(f=='members'){let m=Array.isArray(v.members)?v.members.map(x=>String(x||'')):splitNames(v.name);while(m.length<2)m.push('');o.members=m.slice(0,12)}
+    else if(f=='scenes'){const a=Array.isArray(v.scenes)?v.scenes:(v.note?[v.note]:[]);o.scenes=a.map(x=>String(x==null?'':x).slice(0,6000)).filter(x=>x.trim()).slice(0,30)}
     else o[f]=v[f]==null?'':String(v[f]).slice(0,6000)}
    o.img=typeof v.img=='string'&&IMGOK.test(v.img)?v.img:null;
    return o})}
@@ -659,10 +696,10 @@ function fieldsOf(k,o){
  if(k=='books')return[['Series',o.series],['Author',o.author],['Books in the story',o.count],['Song',o.song]].filter(v=>v[1]);
  const f=[];if(k=='rel')o.members.forEach((m,i)=>{if(m)f.push(['Character '+(i+1),m])});
  const b=bookTitle(o.book);if(b)f.push(['From book',b]);return f}
-function longOf(k,o){const t=k=='books'?o.summary:o.note;return t?[k=='books'?'Summary':SECS[k].why,t]:null}
+function longOf(k,o){if(k=='books')return o.summary?[['Summary',o.summary]]:[];const sc=(o.scenes||[]).filter(Boolean);return sc.map((t,i)=>[sc.length>1?'Favorite scene '+(i+1):'Favorite scene',t])}
 function entryText(k,o,rank){
  const L=[`${SECS[k].one.toUpperCase()}: ${titleOf(k,o)}`];if(rank)L.push(`Rank: #${rank}`);
- fieldsOf(k,o).forEach(([l,v])=>L.push(`${l}: ${v}`));const lg=longOf(k,o);if(lg)L.push('',lg[0]+':',lg[1]);return L.join('\n')}
+ fieldsOf(k,o).forEach(([l,v])=>L.push(`${l}: ${v}`));longOf(k,o).forEach(([l,t])=>L.push('',l+':',t));return L.join('\n')}
 const total=()=>S.books.reduce((n,b)=>n+(parseInt(b.count)||1),0);
 function readable(){
  const sec=k=>S[k].length?S[k].map((o,i)=>`#${i+1}\n`+entryText(k,o)).join('\n\n'):'(empty)';
@@ -672,17 +709,30 @@ function readable(){
 const cmp=(a,b)=>!a&&!b?0:!a?1:!b?-1:String(a).localeCompare(String(b),undefined,{sensitivity:'base'});
 const FLIPI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.500-5.800L20 8.500"/><path d="M20 4v4.500h-4.500"/><path d="M20 12a8 8 0 0 1-13.500 5.800L4 15.500"/><path d="M4 20v-4.500h4.500"/></svg>';
 const PENI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/></svg>';
-function bookCard(o,rank,canDrag){
- const img=o.img?`background-image:url(${o.img})`:'',m=rank<4?'r'+rank:'rn';
- const info=`<div class="t">${esc(o.title)}</div>${o.series?`<div class="m"><b>Series</b> ${esc(o.series)}</div>`:''}<div class="m">by ${esc(o.author||'Unknown')}${o.count?` · ${esc(o.count)} book${o.count==1?'':'s'}`:''}</div>${o.song?`<div class="lnk">${NOTEI}${esc(o.song)}</div>`:''}`;
- return `<div class="fw" data-id="${esc(o.id)}"><div class="flipper"><article class="card front" role="button" tabindex="0"><div class="lc"><span class="rk ${m} ${rank>99?'big':''}" aria-label="Rank ${rank}">${SIGIL[m]}<b>${rank}</b></span><span class="h ${canDrag?'':'off'}" aria-hidden="true">${GRIP}</span></div><div class="pw"><div class="pic" style="${img}">${o.img?'':svgI('books')}</div></div><div class="info bk">${info}</div><button class="fb" data-flip aria-label="Show summary">${FLIPI}</button><i class="glint"></i></article><div class="card back"><div class="bh"><span class="bt" dir="auto">${esc(o.title)}</span><button class="bi" data-edit aria-label="Edit book">${PENI}</button><button class="bi" data-flip aria-label="Back to the book">${FLIPI}</button></div><div class="scw"><div class="sc" dir="auto" tabindex="0">${o.summary?esc(o.summary):'<span class="none">No summary yet. Tap the pencil to write one.</span>'}</div><i class="fade"></i></div><i class="glint"></i></div></div></div>`}
+function flipCard(k,o,rank,canDrag){
+ const sec=SECS[k],img=o.img?`background-image:url(${o.img})`:'',m=rank<4?'r'+rank:'rn';let info,back;
+ if(k=='books'){
+  info=`<div class="ih"><div class="t">${esc(o.title)}</div>${o.series?`<div class="m"><b>Series</b> ${esc(o.series)}</div>`:''}</div><i class="rule"></i><div class="ib"><div class="m">by ${esc(o.author||'Unknown')}</div>${o.count?`<div class="m"><b>${esc(o.count)}</b> book${o.count==1?'':'s'}</div>`:''}${o.song?`<div class="lnk">${NOTEI}${esc(o.song)}</div>`:''}</div>`;
+  back=`<div class="scw"><div class="sc" dir="auto" tabindex="0">${o.summary?esc(o.summary):'<span class="none">No summary yet. Tap the pencil to write one.</span>'}</div><i class="fade"></i></div>`}
+ else{
+  const bt=bookTitle(o.book),sc=(o.scenes||[]).filter(Boolean);
+  info=`<div class="ih"><div class="t">${esc(titleOf(k,o))}</div>${bt?`<div class="lnk">${BOOKI}${esc(bt)}</div>`:''}</div><i class="rule"></i><div class="ib"><span class="chipx">${STARI}${sc.length?`<b>${sc.length}</b> scene${sc.length==1?'':'s'}`:'No scenes'}</span></div>`;
+  back=sc.length?`<div class="scw"><div class="car" tabindex="0" aria-label="Favorite scenes">${sc.map((t,i)=>`<div class="sl" dir="auto" tabindex="0" aria-label="Scene ${i+1} of ${sc.length}">${esc(t)}</div>`).join('')}</div><i class="fade"></i></div>`+(sc.length>1?`<div class="cn"><button class="bi sm" data-prev aria-label="Previous scene">${ARR}</button><span class="dots">${sc.map((t,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</span><span class="ct">1 / ${sc.length}</span><button class="bi sm nx" data-next aria-label="Next scene">${ARR}</button></div>`:''):`<div class="scw"><div class="sc"><span class="none">No favorite scenes yet. Tap the pencil to add some.</span></div><i class="fade"></i></div>`}
+ return `<div class="fw ${k=='books'?'bk':'sn'}" data-id="${esc(o.id)}"><div class="flipper"><article class="card front" role="button" tabindex="0"><div class="lc"><span class="rk ${m} ${rank>99?'big':''}" aria-label="Rank ${rank}">${SIGIL[m]}<b>${rank}</b></span><span class="h ${canDrag?'':'off'}" aria-hidden="true">${GRIP}</span></div><div class="pw"><div class="pic ${sec.round?'round':''}" style="${img}">${o.img?'':svgI(k)}</div></div><div class="info bk">${info}</div><button class="fb" data-flip aria-label="${k=='books'?'Show summary':'Show favorite scenes'}">${FLIPI}</button><i class="glint"></i></article><div class="card back"><div class="bh"><span class="bt" dir="auto">${esc(titleOf(k,o))}</span><button class="bi" data-edit aria-label="Edit">${PENI}</button><button class="bi" data-flip aria-label="Flip back">${FLIPI}</button></div>${back}<i class="glint"></i></div></div></div>`}
+const STARI='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg>';
+const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+function updCar(c){const n=c.children.length,i=Math.max(0,Math.min(n-1,Math.round(c.scrollLeft/Math.max(1,c.clientWidth)))),fw=c.closest('.fw');if(!fw)return;
+ fw.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j==i));const ct=fw.querySelector('.ct');if(ct)ct.textContent=(i+1)+' / '+n;
+ const p=fw.querySelector('[data-prev]'),q=fw.querySelector('[data-next]');if(p)p.classList.toggle('dim',i==0);if(q)q.classList.toggle('dim',i==n-1)}
+document.addEventListener('scroll',e=>{const c=e.target;if(c&&c.classList&&c.classList.contains('car'))updCar(c)},true);
+function goScene(fw,d){const c=fw.querySelector('.car');if(c)c.scrollBy({left:d*c.clientWidth,behavior:'smooth'})}
 function flip(fw){if(!fw)return;const to=!fw.classList.contains('flipped');
  fw.classList.remove('settled','af','ab');void fw.offsetWidth;
  fw.classList.toggle('flipped',to);fw.classList.add(to?'af':'ab');
  clearTimeout(fw._t);fw._t=setTimeout(()=>{if(fw.classList.contains('flipped'))fw.classList.add('settled')},1000);
- if(!to){const sc=fw.querySelector('.sc');if(sc)sc.scrollTop=0}}
+ if(!to){fw.querySelectorAll('.sc,.sl').forEach(e=>e.scrollTop=0);const c=fw.querySelector('.car');if(c){c.scrollLeft=0;updCar(c)}}}
 function cardHTML(k,o,rank,canDrag){
- if(k=='books')return bookCard(o,rank,canDrag);
+ return flipCard(k,o,rank,canDrag);
  const s=SECS[k],img=o.img?`background-image:url(${o.img})`:'';
  let info;
  if(k=='books')info=`<div class="t">${esc(o.title)}</div>${o.series?`<div class="m"><b>Series</b> ${esc(o.series)}</div>`:''}<div class="m">by ${esc(o.author||'Unknown')}${o.count?` · ${esc(o.count)} book${o.count==1?'':'s'}`:''}</div>${o.song?`<div class="lnk">${NOTEI}${esc(o.song)}</div>`:''}${o.summary?`<div class="sum">${esc(o.summary)}</div>`:''}`;
@@ -717,10 +767,12 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('[data-tab]');if(t){cur=t.dataset.tab;animNext=true;render();scrollTo(0,Math.min(scrollY,230));return}
  const so=e.target.closest('[data-sort]');if(so){sortBy=so.dataset.sort;try{localStorage.setItem('realm-sort',sortBy)}catch(x){}render();return}
  const fl=e.target.closest('[data-flip]');if(fl){flip(fl.closest('.fw'));return}
+ const pv=e.target.closest('[data-prev]');if(pv){goScene(pv.closest('.fw'),-1);return}
+ const nx=e.target.closest('[data-next]');if(nx){goScene(nx.closest('.fw'),1);return}
  const ed=e.target.closest('[data-edit]');if(ed){openForm(ed.closest('.fw').dataset.id);return}
  if(e.target.closest('.back'))return;
  const c=e.target.closest('[data-id]');if(c&&!e.target.closest('.h')&&!dr)openForm(c.dataset.id)});
-document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.classList&&e.target.classList.contains('card')){e.preventDefault();openForm(e.target.closest('[data-id]').dataset.id)}if(e.key=='Escape')closeSheet()});
+document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.classList&&e.target.classList.contains('card')){e.preventDefault();openForm(e.target.closest('[data-id]').dataset.id)}if(e.key=='Escape')closeSheet();if((e.key=='ArrowLeft'||e.key=='ArrowRight')&&e.target.classList&&(e.target.classList.contains('car')||e.target.classList.contains('sl'))){const fw=e.target.closest('.fw');if(fw){e.preventDefault();goScene(fw,e.key=='ArrowLeft'?-1:1)}}});
 $('fab').onclick=()=>openForm(null);
 
 /* ---------- sheets ---------- */
@@ -728,6 +780,8 @@ function openSheet(html){$('sheet').innerHTML=html;$('modal').classList.add('on'
 function closeSheet(){$('modal').classList.remove('on');document.body.style.overflow='';pending=null}
 $('modal').addEventListener('click',e=>{if(e.target==$('modal'))closeSheet()});
 
+const scRow=v=>`<div class="srow"><textarea data-sc placeholder="Describe the scene: the chapter, what happens, why it hit you…" aria-label="Scene">${esc(v)}</textarea><button type="button" data-rms aria-label="Remove scene">×</button></div>`;
+const scenesForm=sc=>`<label>Favorite scenes</label><div id="scs">${(sc&&sc.length?sc:['']).map(scRow).join('')}</div><button type="button" class="ghost" id="addsc">+ Add another scene</button>`;
 function memRow(v,i){return `<div class="mrow"><input type="text" data-m placeholder="Character ${i+1} name" aria-label="Character ${i+1} name" value="${esc(v)}">${i>1?'<button type="button" data-rm aria-label="Remove character">×</button>':''}</div>`}
 function openForm(id){
  editId=id;const k=cur,s=SECS[k],x=id?S[k].find(v=>v.id==id):{};tmpImg=x.img||null;
@@ -736,19 +790,22 @@ function openForm(id){
  const bk=`<label for="f_book">From book</label><select id="f_book" data-k="book"><option value="">None</option>${S.books.map(b=>`<option value="${esc(b.id)}" ${x.book==b.id?'selected':''}>${esc(b.title)}</option>`).join('')}</select>`;
  let h=`<h3>${id?'Edit':s.add}</h3>`;
  if(k=='books')h+=tx('title','Title')+tx('author','Author')+tx('series','Series (if any)')+`<label for="f_count">Number of books in the story</label><input type="number" id="f_count" min="1" inputmode="numeric" data-k="count" value="${esc(x.count)}">`+tx('song','Song for this book (optional)')+ta('summary','Summary','What is this story about? How did it make you feel?');
- else if(k=='rel'){const m=x.members||['',''];h+=`<label>Characters</label><div id="mem">${m.map(memRow).join('')}</div><button type="button" class="ghost" id="addm">+ Add another character</button>`+bk+ta('note',s.why,'What makes this pair unforgettable?')}
- else h+=tx('name','Name')+bk+ta('note',s.why,'');
+ else if(k=='rel'){const m=x.members||['',''];h+=`<label>Characters</label><div id="mem">${m.map(memRow).join('')}</div><button type="button" class="ghost" id="addm">+ Add another character</button>`+bk+scenesForm(x.scenes)}
+ else h+=tx('name','Name')+bk+scenesForm(x.scenes);
  h+=`<label>${s.img}</label><div class="up"><div class="pw"><div class="pic ${s.round?'round':''}" id="prev" style="${tmpImg?`background-image:url(${tmpImg})`:''}">${tmpImg?'':svgI(k)}</div></div><input type="file" accept="image/*" id="file" aria-label="${s.img}"></div><button type="button" class="ghost" id="rmimg" style="margin-top:8px;${tmpImg?'':'display:none'}">Remove picture</button>`;
  h+=`<div class="row"><button id="xpdf">Save as PDF</button><button id="xnote">Copy as note</button></div><div class="row"><button id="cancel">Cancel</button>${id?'<button class="del" id="del">Delete</button>':''}<button class="pri" id="ok">Save</button></div>`;
  openSheet(h);
  $('file').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=340,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);tmpImg=c.toDataURL('image/jpeg',.74);$('prev').style.backgroundImage=`url(${tmpImg})`;$('prev').innerHTML='';$('rmimg').style.display=''};im.onerror=()=>toast('That picture could not be read.');im.src=r.result};r.readAsDataURL(f)};
  $('rmimg').onclick=()=>{tmpImg=null;$('prev').style.backgroundImage='';$('prev').innerHTML=svgI(k);$('rmimg').style.display='none';$('file').value=''};
+ if(k!='books'){$('addsc').onclick=()=>{const n=document.querySelectorAll('#scs [data-sc]').length;if(n>=30)return;$('scs').insertAdjacentHTML('beforeend',scRow(''));$('scs').querySelectorAll('[data-sc]')[n].focus()};
+  $('scs').onclick=e=>{const b=e.target.closest('[data-rms]');if(!b)return;const rows=$('scs').querySelectorAll('.srow');if(rows.length<2){rows[0].querySelector('textarea').value='';return}b.parentNode.remove()}}
  if(k=='rel'){$('addm').onclick=()=>{const n=document.querySelectorAll('#mem [data-m]').length;if(n>=12)return;$('mem').insertAdjacentHTML('beforeend',memRow('',n));$('mem').querySelectorAll('[data-m]')[n].focus()};
   $('mem').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;b.parentNode.remove();$('mem').querySelectorAll('[data-m]').forEach((i,n)=>{i.placeholder=`Character ${n+1} name`;i.setAttribute('aria-label',`Character ${n+1} name`)})}}
  $('cancel').onclick=closeSheet;
  if(id)$('del').onclick=async()=>{if(!await ask('Delete this entry? This cannot be undone.'))return;S[k]=S[k].filter(v=>v.id!=id);if(k=='books')['fmc','mmc','rel'].forEach(q=>S[q].forEach(v=>{if(v.book==id)v.book=''}));save();closeSheet();render()};
  const gather=()=>{const o={id:editId||uid()};document.querySelectorAll('#sheet [data-k]').forEach(i=>o[i.dataset.k]=i.value.trim());
   if(k=='rel'){o.members=[...document.querySelectorAll('#sheet [data-m]')].map(i=>i.value.trim());while(o.members.length<2)o.members.push('')}
+  if(k!='books')o.scenes=[...document.querySelectorAll('#sheet [data-sc]')].map(i=>i.value.trim()).filter(Boolean);
   o.img=tmpImg;return o};
  $('xpdf').onclick=()=>{const o=gather();if(!titleOf(k,o)){toast('Fill in the name first.');return}exportPdf([{key:k,entries:[{o,rank:editId?S[k].findIndex(v=>v.id==editId)+1:0}]}],{single:true,name:titleOf(k,o)})};
  $('xnote').onclick=async()=>{const o=gather();if(!titleOf(k,o)){toast('Fill in the name first.');return}const t=entryText(k,o,editId?S[k].findIndex(v=>v.id==editId)+1:0);
@@ -858,8 +915,7 @@ async function buildPdf(blocks,opts){
    let ty=y+40;tl.forEach(l=>{putLine(x,l,BOLD,PLUM,tx+ind,tw-ind,ty);ty+=56});ty+=2;
    fl.forEach(f=>{putLine(x,f.l.toUpperCase(),LAB,GOLD,tx,tw,ty);ty+=34;f.lines.forEach(l=>{putLine(x,l,BODY,INK,tx,tw,ty);ty+=40});ty+=6});
    y+=hh+66;
-   const lg=longOf(b.key,o);
-   if(lg){ensure(120);putLine(x,lg[0].toUpperCase(),LAB,GOLD,MX,PW-2*MX,y);y+=14;
+   for(const lg of longOf(b.key,o)){ensure(120);putLine(x,lg[0].toUpperCase(),LAB,GOLD,MX,PW-2*MX,y);y+=14;
     for(const l of wrapText(x,lg[1],'500 35px "Cormorant Garamond",Georgia,serif',PW-2*MX)){ensure(52);y+=44;putLine(x,l,'500 35px "Cormorant Garamond",Georgia,serif',INK,MX,PW-2*MX,y)}y+=24}
    if(!opts.single){ensure(70);ornament(x,PW/2,y+14,280);y+=70}}
   }
