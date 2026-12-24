@@ -67,8 +67,8 @@ main{max-width:640px;margin:0 auto;padding:6px max(16px,env(safe-area-inset-righ
 .group span{max-width:70%;text-align:center;overflow-wrap:anywhere}
 
 /* cards */
-.card{position:relative;display:flex;gap:10px;align-items:center;border-radius:18px;padding:12px 14px 12px 8px;margin-bottom:14px;background:linear-gradient(140deg,rgba(45,24,83,.94),rgba(27,13,52,.94));box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 0 30px rgba(138,75,255,.10);cursor:pointer}
-.card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:linear-gradient(135deg,#f2cb6b,rgba(242,203,107,.15) 38%,rgba(138,75,255,.5) 70%,#f2cb6b);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.card{position:relative;display:flex;gap:10px;align-items:center;border-radius:18px;padding:12px 14px 12px 8px;margin-bottom:14px;border:1.5px solid transparent;background:linear-gradient(140deg,#2d1853,#1b0d34) padding-box,linear-gradient(135deg,#f2cb6b,rgba(242,203,107,.18) 38%,rgba(138,75,255,.55) 70%,#f2cb6b) border-box;box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 0 30px rgba(138,75,255,.10);cursor:pointer}
+.card::before{display:none}
 .card::after{content:"";position:absolute;right:8px;top:6px;width:26px;height:26px;opacity:.55;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26' fill='none' stroke='%23f2cb6b' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M2 2h10M2 2v10M6 6h5M6 6v5'/%3E%3Ccircle cx='15' cy='15' r='1.3' fill='%23f2cb6b'/%3E%3C/svg%3E") no-repeat;transform:scaleX(-1)}
 .card.drag{box-shadow:0 0 0 2px var(--rose),0 0 30px var(--rose);z-index:5;opacity:.95}
 .card:focus-visible,.chip:focus-visible,.tab:focus-visible,button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
@@ -152,11 +152,53 @@ select option{background:#150a30}
 @keyframes tIn{from{opacity:0;letter-spacing:9px;filter:blur(8px)}to{opacity:1;letter-spacing:1.5px}}
 @keyframes sweep{0%,70%{background-position:130% 0,0 0}92%,100%{background-position:-30% 0,0 0}}
 @keyframes pIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.enter .card,.enter .group{animation:rise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
+.enter>.card,.enter>.group,.enter>.fw{animation:rise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .libbtn,.chip,.fab,.tab{transition:transform .25s ease,box-shadow .25s ease,background .25s ease}
 .fab:active,.chip:active,.libbtn:active{transform:scale(.96)}
 .px{will-change:transform}
+
+/* flip cards (books) */
+.fw{position:relative;margin-bottom:14px;perspective:1200px}
+.fw .card{margin-bottom:0}
+.flipper{position:relative;transform-style:preserve-3d}
+.fw .front{min-height:176px;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.fw .back{position:absolute;inset:0;transform:rotateY(180deg);-webkit-backface-visibility:hidden;backface-visibility:hidden;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px 14px 14px;cursor:default;background:linear-gradient(160deg,#321a5e,#1a0c33) padding-box,linear-gradient(135deg,#f2cb6b,rgba(242,203,107,.18) 38%,rgba(138,75,255,.55) 70%,#f2cb6b) border-box;box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 0 40px rgba(242,203,107,.08)}
+.fw.flipped .flipper{transform:rotateY(180deg)}
+.fw.settled .front{visibility:hidden}
+.fw.settled .back{transform:none}
+.fw.af .flipper{animation:flipF .95s both}
+.fw.ab .flipper{animation:flipB .95s both}
+@keyframes flipF{0%{transform:rotateY(0) translateZ(0) scale(1);animation-timing-function:cubic-bezier(.5,0,.8,.6)}
+ 45%{transform:rotateY(98deg) translateZ(70px) scale(1.03);animation-timing-function:cubic-bezier(.2,.5,.3,1)}
+ 78%{transform:rotateY(188deg) translateZ(16px) scale(1.01);animation-timing-function:ease-in-out}
+ 100%{transform:rotateY(180deg) translateZ(0) scale(1)}}
+@keyframes flipB{0%{transform:rotateY(180deg) translateZ(0) scale(1);animation-timing-function:cubic-bezier(.5,0,.8,.6)}
+ 45%{transform:rotateY(82deg) translateZ(70px) scale(1.03);animation-timing-function:cubic-bezier(.2,.5,.3,1)}
+ 78%{transform:rotateY(-8deg) translateZ(16px) scale(1.01);animation-timing-function:ease-in-out}
+ 100%{transform:rotateY(0) translateZ(0) scale(1)}}
+.fw.settled .flipper{animation:none;transform:none;transform-style:flat}
+.fw.af,.fw.ab{animation:glowp .95s ease-in-out}
+@keyframes glowp{0%,100%{filter:drop-shadow(0 0 0 rgba(242,203,107,0))}45%{filter:drop-shadow(0 8px 22px rgba(242,203,107,.55))}}
+.glint{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3}
+.glint::before{content:"";position:absolute;top:-30%;bottom:-30%;left:-70%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,243,196,.6),transparent);transform:skewX(-18deg)}
+.fw.af .glint::before,.fw.ab .glint::before{animation:glint .8s .12s ease-in-out}
+@keyframes glint{to{left:140%}}
+.info.bk{padding-right:46px}
+.fb{position:absolute;right:10px;top:50%;margin-top:-20px;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--gold);background:radial-gradient(circle at 35% 30%,rgba(242,203,107,.38),rgba(138,75,255,.28));color:var(--gold);display:grid;place-items:center;box-shadow:0 0 14px rgba(242,203,107,.35);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.fb svg{width:21px;height:21px}
+.fb:active{transform:scale(.88) rotate(-25deg)}
+.bh{display:flex;align-items:center;gap:6px;padding-bottom:8px;border-bottom:1px solid rgba(242,203,107,.28)}
+.bt{flex:1;min-width:0;font:700 14px var(--head);letter-spacing:1px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bi{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(138,75,255,.22);color:var(--gold);display:grid;place-items:center;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.bi svg{width:18px;height:18px}
+.bi:active{transform:scale(.88)}
+.scw{position:relative;flex:1;min-height:0}
+.sc{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;-webkit-user-select:text;user-select:text;padding:2px 8px 22px 2px;font-size:19px;line-height:1.32;color:#eadcff;white-space:pre-wrap;overflow-wrap:anywhere}
+.sc .none{color:var(--mute);font-style:italic}
+.sc::-webkit-scrollbar{width:4px}.sc::-webkit-scrollbar-thumb{background:rgba(242,203,107,.5);border-radius:4px}
+.fade{position:absolute;left:0;right:6px;bottom:0;height:26px;pointer-events:none;background:linear-gradient(transparent,#1d0f38)}
+.fw.drag{z-index:5;opacity:.95;filter:drop-shadow(0 0 14px var(--rose))}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head><body>
@@ -628,7 +670,19 @@ function readable(){
 
 /* ---------- screen ---------- */
 const cmp=(a,b)=>!a&&!b?0:!a?1:!b?-1:String(a).localeCompare(String(b),undefined,{sensitivity:'base'});
+const FLIPI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.500-5.800L20 8.500"/><path d="M20 4v4.500h-4.500"/><path d="M20 12a8 8 0 0 1-13.500 5.800L4 15.500"/><path d="M4 20v-4.500h4.500"/></svg>';
+const PENI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/></svg>';
+function bookCard(o,rank,canDrag){
+ const img=o.img?`background-image:url(${o.img})`:'',m=rank<4?'r'+rank:'rn';
+ const info=`<div class="t">${esc(o.title)}</div>${o.series?`<div class="m"><b>Series</b> ${esc(o.series)}</div>`:''}<div class="m">by ${esc(o.author||'Unknown')}${o.count?` · ${esc(o.count)} book${o.count==1?'':'s'}`:''}</div>${o.song?`<div class="lnk">${NOTEI}${esc(o.song)}</div>`:''}`;
+ return `<div class="fw" data-id="${esc(o.id)}"><div class="flipper"><article class="card front" role="button" tabindex="0"><div class="lc"><span class="rk ${m} ${rank>99?'big':''}" aria-label="Rank ${rank}">${SIGIL[m]}<b>${rank}</b></span><span class="h ${canDrag?'':'off'}" aria-hidden="true">${GRIP}</span></div><div class="pw"><div class="pic" style="${img}">${o.img?'':svgI('books')}</div></div><div class="info bk">${info}</div><button class="fb" data-flip aria-label="Show summary">${FLIPI}</button><i class="glint"></i></article><div class="card back"><div class="bh"><span class="bt" dir="auto">${esc(o.title)}</span><button class="bi" data-edit aria-label="Edit book">${PENI}</button><button class="bi" data-flip aria-label="Back to the book">${FLIPI}</button></div><div class="scw"><div class="sc" dir="auto" tabindex="0">${o.summary?esc(o.summary):'<span class="none">No summary yet. Tap the pencil to write one.</span>'}</div><i class="fade"></i></div><i class="glint"></i></div></div></div>`}
+function flip(fw){if(!fw)return;const to=!fw.classList.contains('flipped');
+ fw.classList.remove('settled','af','ab');void fw.offsetWidth;
+ fw.classList.toggle('flipped',to);fw.classList.add(to?'af':'ab');
+ clearTimeout(fw._t);fw._t=setTimeout(()=>{if(fw.classList.contains('flipped'))fw.classList.add('settled')},1000);
+ if(!to){const sc=fw.querySelector('.sc');if(sc)sc.scrollTop=0}}
 function cardHTML(k,o,rank,canDrag){
+ if(k=='books')return bookCard(o,rank,canDrag);
  const s=SECS[k],img=o.img?`background-image:url(${o.img})`:'';
  let info;
  if(k=='books')info=`<div class="t">${esc(o.title)}</div>${o.series?`<div class="m"><b>Series</b> ${esc(o.series)}</div>`:''}<div class="m">by ${esc(o.author||'Unknown')}${o.count?` · ${esc(o.count)} book${o.count==1?'':'s'}`:''}</div>${o.song?`<div class="lnk">${NOTEI}${esc(o.song)}</div>`:''}${o.summary?`<div class="sum">${esc(o.summary)}</div>`:''}`;
@@ -657,13 +711,16 @@ function render(){
  list.forEach(({o,rank})=>{
   if(cur=='books'&&(sortBy=='author'||sortBy=='series')){const key=nk(o[gk]);if(key!==last){last=key;const nm=String(o[gk]||'').trim();h+=`<div class="group"><span>${esc(nm||(sortBy=='author'?'No author':'Standalone books'))}${nm?` · ${W[key]} book${W[key]==1?'':'s'}`:''}</span></div>`}}
   h+=cardHTML(cur,o,rank,canDrag)});
- $('main').innerHTML=h+'</div>';const ls=$('list');if(animNext){ls.classList.add('enter');ls.querySelectorAll('.card,.group').forEach((c,i)=>c.style.setProperty('--i',Math.min(i,9)));animNext=false}}
+ $('main').innerHTML=h+'</div>';const ls=$('list');if(animNext){ls.classList.add('enter');[...ls.children].forEach((c,i)=>c.style.setProperty('--i',Math.min(i,9)));animNext=false}}
 
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-tab]');if(t){cur=t.dataset.tab;animNext=true;render();scrollTo(0,Math.min(scrollY,230));return}
  const so=e.target.closest('[data-sort]');if(so){sortBy=so.dataset.sort;try{localStorage.setItem('realm-sort',sortBy)}catch(x){}render();return}
- const c=e.target.closest('.card');if(c&&!e.target.closest('.h')&&!dr)openForm(c.dataset.id)});
-document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.classList&&e.target.classList.contains('card')){e.preventDefault();openForm(e.target.dataset.id)}if(e.key=='Escape')closeSheet()});
+ const fl=e.target.closest('[data-flip]');if(fl){flip(fl.closest('.fw'));return}
+ const ed=e.target.closest('[data-edit]');if(ed){openForm(ed.closest('.fw').dataset.id);return}
+ if(e.target.closest('.back'))return;
+ const c=e.target.closest('[data-id]');if(c&&!e.target.closest('.h')&&!dr)openForm(c.dataset.id)});
+document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.classList&&e.target.classList.contains('card')){e.preventDefault();openForm(e.target.closest('[data-id]').dataset.id)}if(e.key=='Escape')closeSheet()});
 $('fab').onclick=()=>openForm(null);
 
 /* ---------- sheets ---------- */
@@ -856,12 +913,12 @@ async function exportPdf(blocks,opts){
 
 /* ---------- drag to rank ---------- */
 let dr=null;
-document.addEventListener('pointerdown',e=>{const h=e.target.closest('.h');if(!h||h.classList.contains('off'))return;e.preventDefault();const c=h.closest('.card');dr=c;c.classList.add('drag');try{h.setPointerCapture(e.pointerId)}catch(x){}});
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('.h');if(!h||h.classList.contains('off'))return;e.preventDefault();const c=h.closest('[data-id]');dr=c;c.classList.add('drag');try{h.setPointerCapture(e.pointerId)}catch(x){}});
 document.addEventListener('pointermove',e=>{if(!dr)return;
- const el=document.elementFromPoint(e.clientX,e.clientY),o=el&&el.closest('.card');
+ const el=document.elementFromPoint(e.clientX,e.clientY),o=el&&el.closest('[data-id]');
  if(o&&o!==dr&&o.parentNode===dr.parentNode){const r=o.getBoundingClientRect();o.parentNode.insertBefore(dr,e.clientY>r.top+r.height/2?o.nextSibling:o)}
  if(e.clientY<110)scrollBy(0,-9);else if(e.clientY>innerHeight-170)scrollBy(0,9)});
-const endDrag=()=>{if(!dr)return;const ids=[...dr.parentNode.querySelectorAll('.card[data-id]')].map(c=>c.dataset.id);S[cur]=ids.map(i=>S[cur].find(v=>v.id==i)).filter(Boolean);setTimeout(()=>{dr=null},50);save();render()};
+const endDrag=()=>{if(!dr)return;const ids=[...dr.parentNode.children].filter(c=>c.dataset&&c.dataset.id).map(c=>c.dataset.id);S[cur]=ids.map(i=>S[cur].find(v=>v.id==i)).filter(Boolean);setTimeout(()=>{dr=null},50);save();render()};
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
 
 render();load();
