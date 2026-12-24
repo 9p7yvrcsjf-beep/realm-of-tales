@@ -67,13 +67,20 @@ main{max-width:640px;margin:0 auto;padding:6px max(16px,env(safe-area-inset-righ
 .group span{max-width:70%;text-align:center;overflow-wrap:anywhere}
 
 /* cards */
-.card{position:relative;display:flex;gap:10px;align-items:center;border-radius:18px;padding:12px 14px 12px 6px;margin-bottom:14px;background:linear-gradient(140deg,rgba(45,24,83,.94),rgba(27,13,52,.94));box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 0 30px rgba(138,75,255,.10);cursor:pointer}
+.card{position:relative;display:flex;gap:10px;align-items:center;border-radius:18px;padding:12px 14px 12px 8px;margin-bottom:14px;background:linear-gradient(140deg,rgba(45,24,83,.94),rgba(27,13,52,.94));box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 0 30px rgba(138,75,255,.10);cursor:pointer}
 .card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:linear-gradient(135deg,#f2cb6b,rgba(242,203,107,.15) 38%,rgba(138,75,255,.5) 70%,#f2cb6b);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
 .card::after{content:"";position:absolute;right:8px;top:6px;width:26px;height:26px;opacity:.55;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26' fill='none' stroke='%23f2cb6b' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M2 2h10M2 2v10M6 6h5M6 6v5'/%3E%3Ccircle cx='15' cy='15' r='1.3' fill='%23f2cb6b'/%3E%3C/svg%3E") no-repeat;transform:scaleX(-1)}
 .card.drag{box-shadow:0 0 0 2px var(--rose),0 0 30px var(--rose);z-index:5;opacity:.95}
 .card:focus-visible,.chip:focus-visible,.tab:focus-visible,button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
-.h{flex:none;touch-action:none;cursor:grab;padding:10px 4px;color:var(--gold);user-select:none;-webkit-user-select:none;display:grid;place-items:center}
-.h svg{width:18px;height:26px}
+.lc{flex:none;width:38px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.h{touch-action:none;cursor:grab;padding:8px 8px 6px;color:rgba(242,203,107,.8);user-select:none;-webkit-user-select:none;display:grid;place-items:center}
+.h svg{width:20px;height:13px}
+.rk{position:relative;width:36px;height:42px;display:grid;place-items:center;filter:drop-shadow(0 2px 5px rgba(0,0,0,.55))}
+.rk svg{position:absolute;inset:0;width:100%;height:100%}
+.rk b{position:relative;font:700 15px/1 var(--head);color:var(--gold);margin-top:-2px}
+.rk.big b{font-size:11px}
+.rk.r1 b,.rk.r2 b,.rk.r3 b{color:#2a1240}
+.rk.r1{filter:drop-shadow(0 0 7px rgba(242,203,107,.65))}
 .h.off{visibility:hidden}
 .pw{position:relative;flex:none}
 .pic{width:62px;height:84px;border-radius:10px;border:1.5px solid var(--gold);background:radial-gradient(circle at 50% 30%,#4b2a86,#1a0d36) center/cover;display:grid;place-items:center;box-shadow:0 0 14px rgba(242,203,107,.28)}
@@ -167,6 +174,7 @@ select option{background:#150a30}
 <div class="tabbar"><nav id="tabs"></nav></div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="modal" id="dlg"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset=".55" stop-color="#e8b84e"/><stop offset="1" stop-color="#b9791f"/></linearGradient><linearGradient id="gS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#cfd4e6"/><stop offset="1" stop-color="#8a90ab"/></linearGradient><linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9d6"/><stop offset=".55" stop-color="#d9915a"/><stop offset="1" stop-color="#8c4a22"/></linearGradient><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b36c9"/><stop offset="1" stop-color="#25104d"/></linearGradient></defs></svg>
 <div id="toast" role="status"></div>
 
 <script>
@@ -192,7 +200,10 @@ const ICON={
 const svgI=(k,extra='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ${extra}>${ICON[k]}</svg>`;
 const BOOKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c3-1 5-.8 8 1 3-1.8 5-2 8-1v13c-3-1-5-.8-8 1-3-1.8-5-2-8-1z"/></svg>';
 const NOTEI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/></svg>';
-const GRIP='<svg viewBox="0 0 18 26" fill="currentColor"><circle cx="5" cy="5" r="2"/><circle cx="13" cy="5" r="2"/><circle cx="5" cy="13" r="2"/><circle cx="13" cy="13" r="2"/><circle cx="5" cy="21" r="2"/><circle cx="13" cy="21" r="2"/></svg>';
+const GRIP='<svg viewBox="0 0 20 13" fill="currentColor"><circle cx="3" cy="3" r="1.7"/><circle cx="10" cy="3" r="1.7"/><circle cx="17" cy="3" r="1.7"/><circle cx="3" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="17" cy="10" r="1.7"/></svg>';
+const SHIELD='M18 1.5l15 4.6v14.4c0 9.4-6.4 15.6-15 19.5C9.4 36.100 3 29.900 3 20.500V6.100z';
+const sig=(f,st,inner)=>`<svg viewBox="0 0 36 42" fill="none"><path d="${SHIELD}" fill="url(#${f})" stroke="${st}" stroke-width="1.6" stroke-linejoin="round"/><path d="M18 5.5l11 3.4v11.600c0 7.200-4.800 12.200-11 15.400-6.200-3.200-11-8.200-11-15.400V8.900z" stroke="${inner}" stroke-width=".8" opacity=".7"/></svg>`;
+const SIGIL={r1:sig('gG','#fff3c0','#8a5a12'),r2:sig('gS','#ffffff','#5b6078'),r3:sig('gB','#ffe3c9','#6b3414'),rn:sig('gA','#f2cb6b','#f2cb6b')};
 const FLOUR='<svg class="flourish" viewBox="0 0 200 16" fill="none" stroke="#f2cb6b" stroke-width="1.2" stroke-linecap="round"><path d="M4 8h70c8 0 10-6 16-6M196 8h-70c-8 0-10-6-16-6M74 8c8 0 10 6 16 6M126 8c-8 0-10 6-16 6" opacity=".8"/><path d="M100 2l5 6-5 6-5-6z" fill="#f2cb6b"/></svg>';
 
 function pines(seed,y0,hmin,hmax,w,fill){let d='',x=-12,s=seed;const r=()=>(s=(s*9301+49297)%233280)/233280;
@@ -623,24 +634,28 @@ function cardHTML(k,o,rank,canDrag){
  if(k=='books')info=`<div class="t">${esc(o.title)}</div>${o.series?`<div class="m"><b>Series</b> ${esc(o.series)}</div>`:''}<div class="m">by ${esc(o.author||'Unknown')}${o.count?` · ${esc(o.count)} book${o.count==1?'':'s'}`:''}</div>${o.song?`<div class="lnk">${NOTEI}${esc(o.song)}</div>`:''}${o.summary?`<div class="sum">${esc(o.summary)}</div>`:''}`;
  else{const bt=bookTitle(o.book);info=`<div class="t">${esc(titleOf(k,o))}</div>${bt?`<div class="lnk">${BOOKI}${esc(bt)}</div>`:''}${o.note?`<div class="sum">${esc(o.note)}</div>`:''}`}
  const m=rank<4?'r'+rank:'rn';
- return `<article class="card" data-id="${esc(o.id)}" role="button" tabindex="0"><span class="h ${canDrag?'':'off'}" aria-hidden="true">${GRIP}</span><div class="pw"><div class="pic ${s.round?'round':''}" style="${img}">${o.img?'':svgI(k)}</div><span class="medal ${m}">${rank}</span></div><div class="info">${info}</div></article>`}
+ return `<article class="card" data-id="${esc(o.id)}" role="button" tabindex="0"><div class="lc"><span class="rk ${m} ${rank>99?'big':''}" aria-label="Rank ${rank}">${SIGIL[m]}<b>${rank}</b></span><span class="h ${canDrag?'':'off'}" aria-hidden="true">${GRIP}</span></div><div class="pw"><div class="pic ${s.round?'round':''}" style="${img}">${o.img?'':svgI(k)}</div></div><div class="info">${info}</div></article>`}
 function render(){
  $('tabs').innerHTML=KEYS.map(k=>`<button class="tab ${k==cur?'on':''}" data-tab="${k}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${SECS[k].tab}</button>`).join('');
  $('fabl').textContent=SECS[cur].add;
  const s=SECS[cur];let list=S[cur].map((o,i)=>({o,rank:i+1}));
  const canDrag=cur!='books'||sortBy=='rank';
+ const gk=sortBy=='author'?'author':'series',nk=v=>String(v||'').trim().toLowerCase(),W={};
  let h=`<div class="sechead"><h2>${s.t}</h2>${FLOUR}</div><p class="hint">${cur=='books'&&!canDrag?'Dragging is off while sorted. Switch back to My ranking to reorder.':s.hint}</p>`;
  if(cur=='books'){
   h+=`<div class="tot"><b>${total()}</b><small>books read in all · ${S.books.length} stor${S.books.length==1?'y':'ies'} (a story with 4 books counts as 4)</small></div>`;
   h+=`<div class="chips" role="group" aria-label="Sort books">${[['rank','My ranking'],['author','Author'],['series','Series'],['title','Title']].map(([v,l])=>`<button class="chip ${sortBy==v?'on':''}" data-sort="${v}">${l}</button>`).join('')}</div>`;
-  if(sortBy=='author')list.sort((a,b)=>cmp(a.o.author,b.o.author)||cmp(a.o.series,b.o.series)||a.rank-b.rank);
-  else if(sortBy=='series')list.sort((a,b)=>cmp(a.o.series,b.o.series)||a.rank-b.rank);
+  if(sortBy=='author'||sortBy=='series'){
+   list.forEach(x=>{const k=nk(x.o[gk]);W[k]=(W[k]||0)+(parseInt(x.o.count)||1)});
+   list.sort((a,b)=>{const ka=nk(a.o[gk]),kb=nk(b.o[gk]);
+    if(ka!==kb){if(!ka)return 1;if(!kb)return -1;return W[kb]-W[ka]||cmp(ka,kb)}
+    return (sortBy=='author'?cmp(a.o.series,b.o.series):0)||a.rank-b.rank})}
   else if(sortBy=='title')list.sort((a,b)=>cmp(a.o.title,b.o.title));}
  h+='<div id="list">';
  if(!list.length)h+=`<div class="empty">${svgI(cur)}Nothing here yet.<br>Tap “${s.add}” to begin your tale.</div>`;
  let last=null;
  list.forEach(({o,rank})=>{
-  if(cur=='books'&&(sortBy=='author'||sortBy=='series')){const key=(sortBy=='author'?o.author:o.series)||'';if(key!==last){last=key;h+=`<div class="group"><span>${esc(key||(sortBy=='author'?'No author':'Standalone books'))}</span></div>`}}
+  if(cur=='books'&&(sortBy=='author'||sortBy=='series')){const key=nk(o[gk]);if(key!==last){last=key;const nm=String(o[gk]||'').trim();h+=`<div class="group"><span>${esc(nm||(sortBy=='author'?'No author':'Standalone books'))}${nm?` · ${W[key]} book${W[key]==1?'':'s'}`:''}</span></div>`}}
   h+=cardHTML(cur,o,rank,canDrag)});
  $('main').innerHTML=h+'</div>';const ls=$('list');if(animNext){ls.classList.add('enter');ls.querySelectorAll('.card,.group').forEach((c,i)=>c.style.setProperty('--i',Math.min(i,9)));animNext=false}}
 
@@ -767,7 +782,7 @@ async function buildPdf(blocks,opts){
   else{newPage();putLine(x,s.one.toUpperCase(),'700 30px Cinzel,Georgia,serif',GOLD,0,PW,y,'center');y+=30;ornament(x,PW/2,y,360);y+=60}
   for(const {o,rank} of b.entries){
    const round=!!s.round,picW=round?250:240,picH=round?250:330,tx=MX+picW+46,tw=PW-MX-tx;
-   const title=titleOf(b.key,o),tl=wrapText(x,title,BOLD,tw);
+   const ind=rank?90:0,title=titleOf(b.key,o),tl=wrapText(x,title,BOLD,tw-ind);
    const fl=fieldsOf(b.key,o).map(([l,v])=>({l,lines:wrapText(x,v,BODY,tw)}));
    let th=tl.length*56+10;fl.forEach(f=>th+=30+f.lines.length*40+8);
    const hh=Math.max(picH,th);ensure(hh+120);
@@ -780,10 +795,12 @@ async function buildPdf(blocks,opts){
    else{const g=x.createRadialGradient(MX+picW/2,y+picH*.35,10,MX+picW/2,y+picH/2,picH*.7);g.addColorStop(0,'#5a2fa0');g.addColorStop(1,'#1a0d36');x.fillStyle=g;x.fillRect(MX,y,picW,picH);drawStar(x,MX+picW/2,y+picH/2,60,'#f2cb6b');drawStar(x,MX+picW*.28,y+picH*.28,18,'#ff9ccb');drawStar(x,MX+picW*.74,y+picH*.7,14,'#fff1b8')}
    x.restore();
    x.strokeStyle=GOLD;x.lineWidth=5;if(round){x.beginPath();x.arc(MX+picW/2,y+picH/2,picW/2,0,6.3);x.stroke()}else{rr(x,MX,y,picW,picH,18);x.stroke()}
-   if(rank){const mx=MX+8,my=y+8;const g=x.createRadialGradient(mx+14,my+14,4,mx+22,my+22,34);g.addColorStop(0,'#fff6cf');g.addColorStop(1,'#c4892f');x.beginPath();x.arc(mx+22,my+22,34,0,6.3);x.fillStyle=g;x.fill();x.strokeStyle='#7b4a12';x.lineWidth=3;x.stroke();putLine(x,String(rank),'700 32px Cinzel,Georgia,serif','#2a1240',mx-12,68,my+34,'center')}
-   let ty=y+40;tl.forEach(l=>{putLine(x,l,BOLD,PLUM,tx,tw,ty);ty+=56});ty+=2;
+   if(rank){const cx=tx+36,cy=y+24,cs=[['#fff6cf','#c4892f','#2a1240'],['#ffffff','#9aa0b8','#2a1240'],['#ffe5cf','#a8582a','#2a1240'],['#c9a6ff','#4a22a0','#f7e7b0']][Math.min(rank,4)-1];
+    const g=x.createRadialGradient(cx-10,cy-12,4,cx,cy,40);g.addColorStop(0,cs[0]);g.addColorStop(1,cs[1]);x.beginPath();x.arc(cx,cy,36,0,6.3);x.fillStyle=g;x.fill();x.strokeStyle='#7b4a12';x.lineWidth=3;x.stroke();x.beginPath();x.arc(cx,cy,28,0,6.3);x.strokeStyle='rgba(60,30,10,.35)';x.lineWidth=1.5;x.stroke();
+    putLine(x,String(rank),(rank>99?'700 24px':'700 32px')+' Cinzel,Georgia,serif',cs[2],cx-36,72,cy+11,'center')}
+   let ty=y+40;tl.forEach(l=>{putLine(x,l,BOLD,PLUM,tx+ind,tw-ind,ty);ty+=56});ty+=2;
    fl.forEach(f=>{putLine(x,f.l.toUpperCase(),LAB,GOLD,tx,tw,ty);ty+=34;f.lines.forEach(l=>{putLine(x,l,BODY,INK,tx,tw,ty);ty+=40});ty+=6});
-   y+=hh+34;
+   y+=hh+66;
    const lg=longOf(b.key,o);
    if(lg){ensure(120);putLine(x,lg[0].toUpperCase(),LAB,GOLD,MX,PW-2*MX,y);y+=14;
     for(const l of wrapText(x,lg[1],'500 35px "Cormorant Garamond",Georgia,serif',PW-2*MX)){ensure(52);y+=44;putLine(x,l,'500 35px "Cormorant Garamond",Georgia,serif',INK,MX,PW-2*MX,y)}y+=24}
