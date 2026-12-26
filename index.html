@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>The Realm of Tales</title>
+<title>Realm of Tales</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -658,7 +658,7 @@ const FIELDS={
  books:['title','author','series','count','song','summary'],
  fmc:['name','book','scenes'],mmc:['name','book','scenes'],rel:['members','book','scenes']
 };
-let animNext=true;let S={books:[],fmc:[],mmc:[],rel:[]},cur='books',sortBy='rank',editId=null,tmpImg=null,ready=false,pending=null;
+let animNext=true;let S={books:[],fmc:[],mmc:[],rel:[]},cur='books',sortBy='rank',editId=null,tmpImg=null,tmpTh=null,ready=false,pending=null;
 try{sortBy=localStorage.getItem('realm-sort')||'rank'}catch(e){}
 
 function splitNames(n){return String(n||'').split(/\s*(?:&|\+|\band\b|،|,)\s*/i).map(s=>s.trim()).filter(Boolean)}
@@ -672,7 +672,7 @@ function norm(d){
     if(f=='members'){let m=Array.isArray(v.members)?v.members.map(x=>String(x||'')):splitNames(v.name);while(m.length<2)m.push('');o.members=m.slice(0,12)}
     else if(f=='scenes'){const a=Array.isArray(v.scenes)?v.scenes:(v.note?[v.note]:[]);o.scenes=a.map(x=>String(x==null?'':x).slice(0,6000)).filter(x=>x.trim()).slice(0,30)}
     else o[f]=v[f]==null?'':String(v[f]).slice(0,6000)}
-   o.img=typeof v.img=='string'&&IMGOK.test(v.img)?v.img:null;
+   o.img=typeof v.img=='string'&&IMGOK.test(v.img)?v.img:null;o.th=o.img&&typeof v.th=='string'&&IMGOK.test(v.th)?v.th:null;
    return o})}
  return out}
 function merge(into,add){for(const k of KEYS)for(const it of add[k]){const i=into[k].findIndex(v=>v.id==it.id);if(i>=0)into[k][i]=it;else into[k].push(it)}return into}
@@ -680,14 +680,26 @@ function merge(into,add){for(const k of KEYS)for(const it of add[k]){const i=int
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('realm-of-tales',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function kvGet(k){const d=await idb();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
 async function kvSet(k,v){const d=await idb();return new Promise((res,rej)=>{const tx=d.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+
+const thumbOf=(src,m=460)=>new Promise(res=>{const im=new Image();im.onload=()=>{try{const sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.82);c.width=c.height=0;res(d)}catch(e){res(null)}};im.onerror=()=>res(null);im.src=src});
+let picIO=null;
+function lazyPics(){try{if(picIO)picIO.disconnect()}catch(e){}
+ const els=document.querySelectorAll('[data-pic]');
+ const find=id=>{for(const k of KEYS){const o=S[k].find(v=>v.id==id);if(o)return o}};
+ const setP=(el,on)=>{const o=find(el.dataset.pic);el.style.backgroundImage=on&&o?`url(${o.th||o.img})`:''};
+ if(!('IntersectionObserver' in window)){els.forEach(e=>setP(e,true));return}
+ picIO=new IntersectionObserver(es=>es.forEach(e=>setP(e.target,e.isIntersecting)),{rootMargin:'700px 0px'});
+ els.forEach(e=>picIO.observe(e))}
+async function makeThumbs(){let ch=false;for(const k of KEYS)for(const o of S[k]){if(o.img&&!o.th){const t=await thumbOf(o.img);if(t){o.th=t;ch=true}await new Promise(r=>setTimeout(r,30))}}
+ if(ch){save();const sc=scrollY;render();scrollTo(0,sc)}}
 let saveT;
-function save(){if(!ready)return;clearTimeout(saveT);saveT=setTimeout(persist,150)}
+function save(){if(!ready)return;clearTimeout(saveT);saveT=setTimeout(persist,150);clearTimeout(save.t);save.t=setTimeout(makeThumbs,1500)}
 async function persist(){const s=JSON.stringify(S);try{await kvSet('state',s);return}catch(e){}
  try{localStorage.setItem('realm2',s)}catch(e){toast('Could not save on this device. Storage may be full or blocked. Save a PDF from the Library now.',6000)}}
 async function load(){let s=null;try{s=await kvGet('state')}catch(e){}
  if(!s){try{s=localStorage.getItem('realm2')}catch(e){}}
  if(s){try{S=norm(JSON.parse(s))}catch(e){}}
- ready=true;animNext=true;render();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+ ready=true;animNext=true;render();setTimeout(makeThumbs,1200);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
 
 /* ---------- entry helpers (shared by screen, PDF and notes) ---------- */
 const bookTitle=id=>{const b=S.books.find(b=>b.id==id);return b?b.title:''};
@@ -718,7 +730,7 @@ function flipCard(k,o,rank,canDrag){
   const bt=bookTitle(o.book),sc=(o.scenes||[]).filter(Boolean);
   info=`<div class="ih"><div class="t">${esc(titleOf(k,o))}</div>${bt?`<div class="lnk">${BOOKI}${esc(bt)}</div>`:''}</div><i class="rule"></i><div class="ib"><span class="chipx">${STARI}${sc.length?`<b>${sc.length}</b> scene${sc.length==1?'':'s'}`:'No scenes'}</span></div>`;
   back=sc.length?`<div class="scw"><div class="car" tabindex="0" aria-label="Favorite scenes">${sc.map((t,i)=>`<div class="sl" dir="auto" tabindex="0" aria-label="Scene ${i+1} of ${sc.length}">${esc(t)}</div>`).join('')}</div><i class="fade"></i></div>`+(sc.length>1?`<div class="cn"><button class="bi sm" data-prev aria-label="Previous scene">${ARR}</button><span class="dots">${sc.map((t,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</span><span class="ct">1 / ${sc.length}</span><button class="bi sm nx" data-next aria-label="Next scene">${ARR}</button></div>`:''):`<div class="scw"><div class="sc"><span class="none">No favorite scenes yet. Tap the pencil to add some.</span></div><i class="fade"></i></div>`}
- return `<div class="fw ${k=='books'?'bk':'sn'}" data-id="${esc(o.id)}"><div class="flipper"><article class="card front" role="button" tabindex="0"><div class="lc"><span class="rk ${m} ${rank>99?'big':''}" aria-label="Rank ${rank}">${SIGIL[m]}<b>${rank}</b></span><span class="h ${canDrag?'':'off'}" aria-hidden="true">${GRIP}</span></div><div class="pw"><div class="pic ${sec.round?'round':''}" style="${img}">${o.img?'':svgI(k)}</div></div><div class="info bk">${info}</div><button class="fb" data-flip aria-label="${k=='books'?'Show summary':'Show favorite scenes'}">${FLIPI}</button><i class="glint"></i></article><div class="card back"><div class="bh"><span class="bt" dir="auto">${esc(titleOf(k,o))}</span><button class="bi" data-edit aria-label="Edit">${PENI}</button><button class="bi" data-flip aria-label="Flip back">${FLIPI}</button></div>${back}<i class="glint"></i></div></div></div>`}
+ return `<div class="fw ${k=='books'?'bk':'sn'}" data-id="${esc(o.id)}"><div class="flipper"><article class="card front" role="button" tabindex="0"><div class="lc"><span class="rk ${m} ${rank>99?'big':''}" aria-label="Rank ${rank}">${SIGIL[m]}<b>${rank}</b></span><span class="h ${canDrag?'':'off'}" aria-hidden="true">${GRIP}</span></div><div class="pw"><div class="pic ${sec.round?'round':''}" ${o.img?`data-pic="${esc(o.id)}"`:''}>${o.img?'':svgI(k)}</div></div><div class="info bk">${info}</div><button class="fb" data-flip aria-label="${k=='books'?'Show summary':'Show favorite scenes'}">${FLIPI}</button><i class="glint"></i></article><div class="card back"><div class="bh"><span class="bt" dir="auto">${esc(titleOf(k,o))}</span><button class="bi" data-edit aria-label="Edit">${PENI}</button><button class="bi" data-flip aria-label="Flip back">${FLIPI}</button></div>${back}<i class="glint"></i></div></div></div>`}
 const STARI='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg>';
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
 function updCar(c){const n=c.children.length,i=Math.max(0,Math.min(n-1,Math.round(c.scrollLeft/Math.max(1,c.clientWidth)))),fw=c.closest('.fw');if(!fw)return;
@@ -738,7 +750,7 @@ function cardHTML(k,o,rank,canDrag){
  if(k=='books')info=`<div class="t">${esc(o.title)}</div>${o.series?`<div class="m"><b>Series</b> ${esc(o.series)}</div>`:''}<div class="m">by ${esc(o.author||'Unknown')}${o.count?` · ${esc(o.count)} book${o.count==1?'':'s'}`:''}</div>${o.song?`<div class="lnk">${NOTEI}${esc(o.song)}</div>`:''}${o.summary?`<div class="sum">${esc(o.summary)}</div>`:''}`;
  else{const bt=bookTitle(o.book);info=`<div class="t">${esc(titleOf(k,o))}</div>${bt?`<div class="lnk">${BOOKI}${esc(bt)}</div>`:''}${o.note?`<div class="sum">${esc(o.note)}</div>`:''}`}
  const m=rank<4?'r'+rank:'rn';
- return `<article class="card" data-id="${esc(o.id)}" role="button" tabindex="0"><div class="lc"><span class="rk ${m} ${rank>99?'big':''}" aria-label="Rank ${rank}">${SIGIL[m]}<b>${rank}</b></span><span class="h ${canDrag?'':'off'}" aria-hidden="true">${GRIP}</span></div><div class="pw"><div class="pic ${s.round?'round':''}" style="${img}">${o.img?'':svgI(k)}</div></div><div class="info">${info}</div></article>`}
+ return `<article class="card" data-id="${esc(o.id)}" role="button" tabindex="0"><div class="lc"><span class="rk ${m} ${rank>99?'big':''}" aria-label="Rank ${rank}">${SIGIL[m]}<b>${rank}</b></span><span class="h ${canDrag?'':'off'}" aria-hidden="true">${GRIP}</span></div><div class="pw"><div class="pic ${s.round?'round':''}" ${o.img?`data-pic="${esc(o.id)}"`:''}>${o.img?'':svgI(k)}</div></div><div class="info">${info}</div></article>`}
 function render(){
  $('tabs').innerHTML=KEYS.map(k=>`<button class="tab ${k==cur?'on':''}" data-tab="${k}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${SECS[k].tab}</button>`).join('');
  $('fabl').textContent=SECS[cur].add;
@@ -761,7 +773,7 @@ function render(){
  list.forEach(({o,rank})=>{
   if(cur=='books'&&(sortBy=='author'||sortBy=='series')){const key=nk(o[gk]);if(key!==last){last=key;const nm=String(o[gk]||'').trim();h+=`<div class="group"><span>${esc(nm||(sortBy=='author'?'No author':'Standalone books'))}${nm?` · ${W[key]} book${W[key]==1?'':'s'}`:''}</span></div>`}}
   h+=cardHTML(cur,o,rank,canDrag)});
- $('main').innerHTML=h+'</div>';const ls=$('list');if(animNext){ls.classList.add('enter');[...ls.children].forEach((c,i)=>c.style.setProperty('--i',Math.min(i,9)));animNext=false}}
+ $('main').innerHTML=h+'</div>';const ls=$('list');if(animNext){ls.classList.add('enter');[...ls.children].forEach((c,i)=>c.style.setProperty('--i',Math.min(i,9)));animNext=false}lazyPics()}
 
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-tab]');if(t){cur=t.dataset.tab;animNext=true;render();scrollTo(0,Math.min(scrollY,230));return}
@@ -784,7 +796,7 @@ const scRow=v=>`<div class="srow"><textarea data-sc placeholder="Describe the sc
 const scenesForm=sc=>`<label>Favorite scenes</label><div id="scs">${(sc&&sc.length?sc:['']).map(scRow).join('')}</div><button type="button" class="ghost" id="addsc">+ Add another scene</button>`;
 function memRow(v,i){return `<div class="mrow"><input type="text" data-m placeholder="Character ${i+1} name" aria-label="Character ${i+1} name" value="${esc(v)}">${i>1?'<button type="button" data-rm aria-label="Remove character">×</button>':''}</div>`}
 function openForm(id){
- editId=id;const k=cur,s=SECS[k],x=id?S[k].find(v=>v.id==id):{};tmpImg=x.img||null;
+ editId=id;const k=cur,s=SECS[k],x=id?S[k].find(v=>v.id==id):{};tmpImg=x.img||null;tmpTh=x.th||null;
  const tx=(key,l,ph='')=>`<label for="f_${key}">${l}</label><input type="text" id="f_${key}" data-k="${key}" value="${esc(x[key])}" placeholder="${ph}">`;
  const ta=(key,l,ph)=>`<label for="f_${key}">${l}</label><textarea id="f_${key}" data-k="${key}" placeholder="${ph}">${esc(x[key])}</textarea>`;
  const bk=`<label for="f_book">From book</label><select id="f_book" data-k="book"><option value="">None</option>${S.books.map(b=>`<option value="${esc(b.id)}" ${x.book==b.id?'selected':''}>${esc(b.title)}</option>`).join('')}</select>`;
@@ -795,7 +807,7 @@ function openForm(id){
  h+=`<label>${s.img}</label><div class="up"><div class="pw"><div class="pic ${s.round?'round':''}" id="prev" style="${tmpImg?`background-image:url(${tmpImg})`:''}">${tmpImg?'':svgI(k)}</div></div><input type="file" accept="image/*" id="file" aria-label="${s.img}"></div><button type="button" class="ghost" id="rmimg" style="margin-top:8px;${tmpImg?'':'display:none'}">Remove picture</button>`;
  h+=`<div class="row"><button id="xpdf">Save as PDF</button><button id="xnote">Copy as note</button></div><div class="row"><button id="cancel">Cancel</button>${id?'<button class="del" id="del">Delete</button>':''}<button class="pri" id="ok">Save</button></div>`;
  openSheet(h);
- $('file').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=900,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);const cx=c.getContext('2d');cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(im,0,0,c.width,c.height);tmpImg=c.toDataURL('image/jpeg',.88);$('prev').style.backgroundImage=`url(${tmpImg})`;$('prev').innerHTML='';$('rmimg').style.display=''};im.onerror=()=>toast('That picture could not be read.');im.src=r.result};r.readAsDataURL(f)};
+ $('file').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=900,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);const cx=c.getContext('2d');cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(im,0,0,c.width,c.height);tmpImg=c.toDataURL('image/jpeg',.88);tmpTh=null;thumbOf(tmpImg).then(t=>tmpTh=t);$('prev').style.backgroundImage=`url(${tmpImg})`;$('prev').innerHTML='';$('rmimg').style.display=''};im.onerror=()=>toast('That picture could not be read.');im.src=r.result};r.readAsDataURL(f)};
  $('rmimg').onclick=()=>{tmpImg=null;$('prev').style.backgroundImage='';$('prev').innerHTML=svgI(k);$('rmimg').style.display='none';$('file').value=''};
  if(k!='books'){$('addsc').onclick=()=>{const n=document.querySelectorAll('#scs [data-sc]').length;if(n>=30)return;$('scs').insertAdjacentHTML('beforeend',scRow(''));$('scs').querySelectorAll('[data-sc]')[n].focus()};
   $('scs').onclick=e=>{const b=e.target.closest('[data-rms]');if(!b)return;const rows=$('scs').querySelectorAll('.srow');if(rows.length<2){rows[0].querySelector('textarea').value='';return}b.parentNode.remove()}}
@@ -806,7 +818,7 @@ function openForm(id){
  const gather=()=>{const o={id:editId||uid()};document.querySelectorAll('#sheet [data-k]').forEach(i=>o[i.dataset.k]=i.value.trim());
   if(k=='rel'){o.members=[...document.querySelectorAll('#sheet [data-m]')].map(i=>i.value.trim());while(o.members.length<2)o.members.push('')}
   if(k!='books')o.scenes=[...document.querySelectorAll('#sheet [data-sc]')].map(i=>i.value.trim()).filter(Boolean);
-  o.img=tmpImg;return o};
+  o.img=tmpImg;o.th=tmpImg?tmpTh:null;return o};
  $('xpdf').onclick=()=>{const o=gather();if(!titleOf(k,o)){toast('Fill in the name first.');return}exportPdf([{key:k,entries:[{o,rank:editId?S[k].findIndex(v=>v.id==editId)+1:0}]}],{single:true,name:titleOf(k,o)})};
  $('xnote').onclick=async()=>{const o=gather();if(!titleOf(k,o)){toast('Fill in the name first.');return}const t=entryText(k,o,editId?S[k].findIndex(v=>v.id==editId)+1:0);
   if(await copyText(t))toast('Copied. Open Notes and paste it into a new note. Pictures are only kept in the PDF.',5000);else textView('Note text',t)};
